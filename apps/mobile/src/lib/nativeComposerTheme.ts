@@ -1,10 +1,20 @@
-import { flattenThemeColor, type MobileThemeVariables } from "./mobileTheme";
+import {
+  composerGlassColors,
+  flattenThemeColor,
+  type MobileThemeAppearance,
+  type MobileThemeVariables,
+} from "./mobileTheme";
 
 /** Native chip parsers need opaque hex instead of CSS rgba or platform-specific alpha order. */
-export function createNativeComposerTheme(theme: MobileThemeVariables) {
+export function createNativeComposerTheme(
+  theme: MobileThemeVariables,
+  glassAppearance?: MobileThemeAppearance,
+) {
   const surface = flattenThemeColor(theme["--color-composer-surface"], theme["--color-screen"]);
   return {
     text: flattenThemeColor(theme["--color-foreground"], surface),
-    placeholder: flattenThemeColor(theme["--color-placeholder"], surface),
+    placeholder: glassAppearance
+      ? composerGlassColors(theme, glassAppearance).placeholder
+      : flattenThemeColor(theme["--color-placeholder"], surface),
   };
 }

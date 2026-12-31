@@ -650,6 +650,45 @@ export function themeColorWithAlpha(color: string, alpha: number): string {
   return named === undefined ? color : themeColorWithAlpha(`#${named}`, alpha);
 }
 
+/**
+ * Screen color behind the composer glass, and how regular Liquid Glass then maps each channel
+ * (`lift + gain * behind`), measured on iOS captures at the default system glass opacity.
+ */
+const COMPOSER_GLASS = {
+  dark: { backing: 0.6, lift: 26, gain: 0.57, content: 255 },
+  light: { backing: 0.5, lift: 103, gain: 0.62, content: 0 },
+} as const;
+
+/** The composer's backing, and its muted text at 4.5:1 over white (dark) or black (light) content. */
+export function composerGlassColors(
+  variables: Pick<
+    MobileThemeVariables,
+    "--color-screen" | "--color-foreground-muted" | "--color-placeholder" | "--color-icon-muted"
+  >,
+  appearance: MobileThemeAppearance,
+) {
+  const { backing, lift, gain, content } = COMPOSER_GLASS[appearance];
+  const screen = rgbChannels(variables["--color-screen"]) ?? [0, 0, 0];
+  const glass = `rgb(${screen
+    .map((channel) =>
+      Math.min(255, Math.round(lift + gain * (channel * backing + content * (1 - backing)))),
+    )
+    .join(", ")})`;
+  const surface = flattenThemeColor(glass, "#000000");
+  const muted = themeColorWithContrast(variables["--color-foreground-muted"], surface);
+  const icon = themeColorWithContrast(variables["--color-icon-muted"], surface);
+  return {
+    backing: themeColorWithAlpha(variables["--color-screen"], backing),
+    placeholder: themeColorWithContrast(variables["--color-placeholder"], surface),
+    text: {
+      "--color-foreground-secondary": muted,
+      "--color-foreground-muted": muted,
+      "--color-icon-muted": icon,
+      "--color-icon-subtle": icon,
+    },
+  };
+}
+
 export function createMobileThemeVariables(
   colors: ThemeColors,
   appearance: MobileThemeAppearance,

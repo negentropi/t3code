@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { I18nManager, Platform, type ViewStyle } from "react-native";
 import Animated, {
   FadeIn,
@@ -12,10 +12,14 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScopedVariables } from "uniwind";
 
 import { useAdaptiveWorkspaceLayout } from "../features/layout/AdaptiveWorkspaceLayout";
 import { useSidebarWorkspaceTabs } from "../features/layout/workspace/useSystemWorkspaceTabBar";
-import { useAndroidFloatingTabs } from "../features/settings/appearance/AppearancePreferencesProvider";
+import {
+  useAndroidFloatingTabs,
+  useAppearancePreferences,
+} from "../features/settings/appearance/AppearancePreferencesProvider";
 import { compactEditorInsets } from "../features/threads/compactEditorInsets";
 import {
   useDeviceType,
@@ -23,6 +27,7 @@ import {
   useNativeLayoutMetrics,
 } from "../native/native-layout-metrics";
 import type { ScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
+import { composerGlassColors } from "../lib/mobileTheme";
 import { MOBILE_TYPOGRAPHY } from "../lib/typography";
 import { useUniwindTheme } from "../lib/useUniwindTheme";
 import { GlassSurface } from "./ui/GlassSurface";
@@ -199,6 +204,11 @@ export function ComposerSurface(props: {
   readonly tone?: "warning";
 }) {
   const colors = useUniwindTheme();
+  const { themeAppearance, themeVariables } = useAppearancePreferences();
+  const glass = useMemo(
+    () => composerGlassColors(themeVariables, themeAppearance),
+    [themeVariables, themeAppearance],
+  );
   const targetBorderRadius =
     typeof props.style.borderRadius === "number" ? props.style.borderRadius : 0;
   const shouldAnimate = props.animateLayout !== false && Platform.OS !== "android";
@@ -239,7 +249,11 @@ export function ComposerSurface(props: {
         pointerEvents="none"
         tintColor="transparent"
         layout={layoutTransition}
-        style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
+        style={[
+          { position: "absolute", inset: 0 },
+          Platform.OS === "ios" && { backgroundColor: glass.backing },
+          animatedShapeStyle,
+        ]}
       >
         {null}
       </AnimatedGlassSurface>
@@ -249,7 +263,11 @@ export function ComposerSurface(props: {
         layout={layoutTransition}
         style={[props.style, animatedShapeStyle]}
       >
-        {props.children}
+        {Platform.OS === "ios" ? (
+          <ScopedVariables variables={glass.text}>{props.children}</ScopedVariables>
+        ) : (
+          props.children
+        )}
       </Animated.View>
     </Animated.View>
   );
