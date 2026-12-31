@@ -179,7 +179,8 @@ export function ComposerEditor({
   }
   const bodyText = useComposerTextRole();
   const theme = useUniwindTheme();
-  const fontFamily = useAppearancePreferences().fontFamilies.regular;
+  const { fontFamilies, themeAppearance } = useAppearancePreferences();
+  const fontFamily = fontFamilies.regular;
 
   const skillLabels = useMemo(() => composerSkillLabels(skills), [skills]);
   const { modelsBySource, modelTokens } = useComposerModelTokens(props.value, models);
@@ -363,7 +364,7 @@ export function ComposerEditor({
       return true;
     },
   }));
-  const themeJson = JSON.stringify(createNativeComposerTheme(theme));
+  const themeJson = JSON.stringify(createNativeComposerTheme(theme, themeAppearance));
   const resolvedTextStyle = StyleSheet.flatten(textStyle) ?? {};
   return (
     <NativeView

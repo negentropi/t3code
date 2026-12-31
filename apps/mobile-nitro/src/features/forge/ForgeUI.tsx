@@ -214,7 +214,7 @@ export function CommentComposer(props: {
                 borderWidth: 1,
                 borderColor: theme.composerBorder,
               }
-            : {}),
+            : { background: theme.glassBackdrop }),
         }}
         layout={{
           flexDirection: "row",

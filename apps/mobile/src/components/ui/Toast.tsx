@@ -87,8 +87,9 @@ function ToastContent(props: ToastProps & { readonly glassReady?: boolean }) {
     <GlassSurface
       key={props.glassReady === false ? "entering" : "settled"}
       chrome={Platform.OS === "ios" && colorScheme === "dark" ? "none" : undefined}
+      backed
       tintColor={Platform.OS === "ios" ? null : undefined}
-      className={Platform.OS === "ios" ? "bg-transparent p-2" : "p-3"}
+      className={Platform.OS === "ios" ? "p-2" : "p-3"}
       style={{ borderRadius }}
     >
       <View

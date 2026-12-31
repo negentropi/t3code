@@ -650,6 +650,38 @@ export function themeColorWithAlpha(color: string, alpha: number): string {
   return named === undefined ? color : themeColorWithAlpha(`#${named}`, alpha);
 }
 
+/** Opacity of the screen colour behind Liquid Glass. It is invisible over the bare screen. */
+export const GLASS_BACKDROP_OPACITY = 0.8;
+
+const GLASS_TEXT_ROLES = [
+  "--color-foreground-secondary",
+  "--color-foreground-muted",
+  "--color-foreground-tertiary",
+  "--color-placeholder",
+  "--color-icon-muted",
+  "--color-icon-subtle",
+  "--color-primary-text",
+  "--color-danger-foreground",
+  "--color-warning-foreground",
+] as const;
+
+/** Text roles that stay readable on backed glass, whatever scrolls behind it. */
+export function glassTextVariables(
+  variables: Pick<MobileThemeVariables, "--color-screen" | (typeof GLASS_TEXT_ROLES)[number]>,
+  appearance: MobileThemeAppearance,
+) {
+  const backdrop = flattenThemeColor(
+    themeColorWithAlpha(variables["--color-screen"], GLASS_BACKDROP_OPACITY),
+    appearance === "dark" ? "#ffffff" : "#000000",
+  );
+  const readable = (role: (typeof GLASS_TEXT_ROLES)[number]) =>
+    [role, themeColorWithContrast(variables[role], backdrop)] as const;
+  return Object.fromEntries(GLASS_TEXT_ROLES.map(readable)) as Record<
+    (typeof GLASS_TEXT_ROLES)[number],
+    string
+  >;
+}
+
 export function createMobileThemeVariables(
   colors: ThemeColors,
   appearance: MobileThemeAppearance,

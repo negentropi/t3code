@@ -5,6 +5,8 @@ import {
   findCustomMobileTheme,
   PROJECT_ICON_COLORS,
   flattenThemeColor,
+  GLASS_BACKDROP_OPACITY,
+  glassTextVariables,
   getMobileThemeVariables,
   iconTileColor,
   type MobileThemeAppearance,
@@ -188,6 +190,7 @@ function buildTheme(
       : themeId === "material-you"
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
+  const glass = Platform.OS === "ios" ? glassTextVariables(v, appearance) : v;
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -251,6 +254,10 @@ function buildTheme(
     chevron: v["--color-chevron"],
     inputBorder: v["--color-input-border"],
     glassFallback: v["--color-glass-fallback"],
+    glassBackdrop: themeColorWithAlpha(v["--color-screen"], GLASS_BACKDROP_OPACITY),
+    glassSecondary: glass["--color-foreground-secondary"],
+    glassMuted: glass["--color-foreground-muted"],
+    glassIconSubtle: glass["--color-icon-subtle"],
     glassSurface: v["--color-glass-surface"],
     cardAlt: v["--color-card-alt"],
     subtleStrong: v["--color-subtle-strong"],
