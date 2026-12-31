@@ -1,5 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { useMemo, type ReactNode, type Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   Platform,
   View,
@@ -28,13 +28,13 @@ export const ThemedGlassView = withUniwind(GlassView, {
 
 /** Makes muted, link and status colors readable on `backed` glass. Android draws no glass. */
 export function GlassTextScope(props: { readonly children: ReactNode }) {
-  const { themeAppearance, themeVariables } = useAppearancePreferences();
-  const variables = useMemo(
-    () => glassTextVariables(themeVariables, themeAppearance),
-    [themeVariables, themeAppearance],
-  );
+  const { themeVariables } = useAppearancePreferences();
   if (Platform.OS !== "ios") return props.children;
-  return <ScopedVariables variables={variables}>{props.children}</ScopedVariables>;
+  return (
+    <ScopedVariables variables={glassTextVariables(themeVariables)}>
+      {props.children}
+    </ScopedVariables>
+  );
 }
 
 interface GlassSurfaceProps extends ViewProps {

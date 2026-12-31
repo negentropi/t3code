@@ -190,7 +190,7 @@ function buildTheme(
       : themeId === "material-you"
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
-  const glass = Platform.OS === "ios" ? glassTextVariables(v, appearance) : v;
+  const glass = Platform.OS === "ios" ? glassTextVariables(v) : v;
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {

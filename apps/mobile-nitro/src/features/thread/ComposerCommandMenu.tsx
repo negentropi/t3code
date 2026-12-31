@@ -76,8 +76,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { createContext, memo, use, useEffect, useLayoutEffect, useState } from "react";
-import { Platform } from "nitro-ui-core";
-import { LiquidGlassView } from "nitro-ui-glass";
+import { isLiquidGlassSupported, LiquidGlassView } from "nitro-ui-glass";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import {
   List,
@@ -1085,13 +1084,13 @@ function MenuPopover(props: {
     <View
       style={{
         cornerRadius: 16,
-        ...(Platform.OS === "android"
-          ? { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }
-          : {}),
+        ...(isLiquidGlassSupported
+          ? {}
+          : { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }),
       }}
       layout={{ overflow: "hidden" }}
     >
-      {Platform.OS === "android" ? null : (
+      {!isLiquidGlassSupported ? null : (
         <LiquidGlassView
           effect="clear"
           tintColor={theme.glassSurface}

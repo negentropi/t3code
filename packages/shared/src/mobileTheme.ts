@@ -366,6 +366,8 @@ export function themeColorWithContrast(
   accent: string,
   surface: string | ReadonlyArray<string>,
   minimum = 4.5,
+  /** The end to blend toward. By default, whichever contrasts more with the surface. */
+  toward?: "#000000" | "#ffffff",
 ): string {
   const accentChannels = rgbChannels(accent);
   const surfaceChannels = (typeof surface === "string" ? [surface] : surface)
@@ -383,7 +385,10 @@ export function themeColorWithContrast(
 
   const black = [0, 0, 0] as const;
   const white = [255, 255, 255] as const;
-  const target = minimumContrast(black) >= minimumContrast(white) ? black : white;
+  const blendsToBlack = toward
+    ? toward === "#000000"
+    : minimumContrast(black) >= minimumContrast(white);
+  const target = blendsToBlack ? black : white;
   let readable: readonly [number, number, number] = target;
   let lowerAmount = 0;
   let upperAmount = 1;
@@ -665,21 +670,35 @@ const GLASS_TEXT_ROLES = [
   "--color-warning-foreground",
 ] as const;
 
-/** Text roles that stay readable on backed glass, whatever scrolls behind it. */
+type GlassTextVariables = Record<(typeof GLASS_TEXT_ROLES)[number], string>;
+
+const glassTextCache = new WeakMap<object, GlassTextVariables>();
+
+/**
+ * Text roles raised to 4.5:1 on backed glass over the content that washes them out most: white
+ * behind light text, black behind dark text. A mid-tone custom screen may only get close.
+ */
 export function glassTextVariables(
-  variables: Pick<MobileThemeVariables, "--color-screen" | (typeof GLASS_TEXT_ROLES)[number]>,
-  appearance: MobileThemeAppearance,
-) {
-  const backdrop = flattenThemeColor(
-    themeColorWithAlpha(variables["--color-screen"], GLASS_BACKDROP_OPACITY),
-    appearance === "dark" ? "#ffffff" : "#000000",
-  );
+  variables: GlassTextVariables & Record<"--color-screen" | "--color-foreground", string>,
+): GlassTextVariables {
+  const cached = glassTextCache.get(variables);
+  if (cached) return cached;
+  const screen = variables["--color-screen"];
+  const foreground = flattenThemeColor(variables["--color-foreground"], screen);
+  // Follow the theme's own text, not the appearance: a mid-tone screen could pick the other end.
+  const extreme =
+    themeColorContrastRatio(foreground, "#000000") > themeColorContrastRatio(foreground, "#ffffff")
+      ? "#ffffff"
+      : "#000000";
+  const backdrop = flattenThemeColor(themeColorWithAlpha(screen, GLASS_BACKDROP_OPACITY), extreme);
   const readable = (role: (typeof GLASS_TEXT_ROLES)[number]) =>
-    [role, themeColorWithContrast(variables[role], backdrop)] as const;
-  return Object.fromEntries(GLASS_TEXT_ROLES.map(readable)) as Record<
-    (typeof GLASS_TEXT_ROLES)[number],
-    string
-  >;
+    [
+      role,
+      themeColorWithContrast(flattenThemeColor(variables[role], screen), backdrop, 4.5, extreme),
+    ] as const;
+  const result = Object.fromEntries(GLASS_TEXT_ROLES.map(readable)) as GlassTextVariables;
+  glassTextCache.set(variables, result);
+  return result;
 }
 
 export function createMobileThemeVariables(

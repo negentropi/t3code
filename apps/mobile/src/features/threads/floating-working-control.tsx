@@ -21,6 +21,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
+import { GlassTextScope } from "../../components/ui/GlassSurface";
 import { BrowserPreviewButton } from "../browser/browser-preview-button";
 import { DevicePreviewButton } from "../devices/device-preview-button";
 import type { FloatingStatusAction, FloatingWorkingStatus } from "./floating-working-status";
@@ -349,10 +350,10 @@ export function FloatingWorkingControl(props: {
             glassEffectStyle="regular"
             isInteractive={capsuleInteractive}
             pointerEvents={capsuleInteractive ? "box-none" : "none"}
-            className="h-11 items-center justify-center rounded-full"
+            className="h-11 items-center justify-center rounded-full bg-screen/80"
             style={capsuleStyle}
           >
-            {capsuleContent}
+            <GlassTextScope>{capsuleContent}</GlassTextScope>
           </AnimatedGlassView>
 
           <AnimatedGlassView
@@ -377,7 +378,7 @@ export function FloatingWorkingControl(props: {
             className="h-11 items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10"
             style={capsuleStyle}
           >
-            {capsuleContent}
+            <GlassTextScope>{capsuleContent}</GlassTextScope>
           </Animated.View>
 
           <Animated.View
