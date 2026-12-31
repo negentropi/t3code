@@ -29,6 +29,8 @@ interface GlassSurfaceProps extends ViewProps {
   readonly tintColor?: ColorValue | null;
   readonly tintColorClassName?: string;
   readonly chrome?: "default" | "none";
+  /** "auto" lets UIKit choose the material appearance from what is behind it. */
+  readonly colorScheme?: "auto";
   readonly fallbackColor?: ColorValue;
   readonly fallbackClassName?: string;
 }
@@ -40,6 +42,7 @@ export function GlassSurface({
   chrome = "default",
   tintColor,
   tintColorClassName,
+  colorScheme,
   fallbackColor,
   fallbackClassName,
   className,
@@ -76,7 +79,7 @@ export function GlassSurface({
         tintColorClassName={
           tintColorClassName ?? (tintColor === undefined ? "accent-glass-tint" : undefined)
         }
-        colorScheme={isDarkMode ? "dark" : "light"}
+        colorScheme={colorScheme ?? (isDarkMode ? "dark" : "light")}
         style={[surfaceStyle, style]}
       >
         {children}

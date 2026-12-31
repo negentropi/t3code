@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { I18nManager, Platform, type ViewStyle } from "react-native";
+import { I18nManager, Platform, PlatformColor, type ViewStyle } from "react-native";
 import Animated, {
   FadeIn,
   type LayoutAnimationFunction,
@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { ScopedVariables } from "uniwind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAdaptiveWorkspaceLayout } from "../features/layout/AdaptiveWorkspaceLayout";
@@ -190,6 +191,18 @@ const COMPOSER_LAYOUT_TRANSITION = Platform.OS === "android" ? undefined : compo
 export const INLINE_EDITOR_MIN_WIDTH = "40%";
 const INLINE_EDITOR_HEIGHT = 36;
 
+// Uniwind types variables as strings but passes platform colors through to native unchanged.
+const SYSTEM_LABEL_VARIABLES = (Platform.OS === "ios"
+  ? {
+      "--color-foreground": PlatformColor("label"),
+      "--color-icon": PlatformColor("label"),
+      "--color-foreground-secondary": PlatformColor("secondaryLabel"),
+      "--color-foreground-muted": PlatformColor("secondaryLabel"),
+      "--color-icon-muted": PlatformColor("secondaryLabel"),
+      "--color-icon-subtle": PlatformColor("secondaryLabel"),
+    }
+  : {}) as unknown as Record<string, string>;
+
 const AnimatedGlassSurface = Animated.createAnimatedComponent(GlassSurface);
 
 export function ComposerSurface(props: {
@@ -231,26 +244,30 @@ export function ComposerSurface(props: {
         },
       ]}
     >
+      {/* UIKit adapts only content inside the glass, and only system label colors. */}
       <AnimatedGlassSurface
         chrome="none"
+        colorScheme="auto"
         fallbackColor={colors["--color-composer-surface"]}
         fallbackClassName="border border-composer-border"
         glassEffectStyle="regular"
-        pointerEvents="none"
-        tintColor="transparent"
+        tintColor={null}
         layout={layoutTransition}
-        style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
+        style={animatedShapeStyle}
       >
-        {null}
+        <Animated.View
+          collapsable={false}
+          className={props.tone === "warning" ? "bg-warning" : undefined}
+          layout={layoutTransition}
+          style={[props.style, animatedShapeStyle]}
+        >
+          {Platform.OS === "ios" ? (
+            <ScopedVariables variables={SYSTEM_LABEL_VARIABLES}>{props.children}</ScopedVariables>
+          ) : (
+            props.children
+          )}
+        </Animated.View>
       </AnimatedGlassSurface>
-      <Animated.View
-        collapsable={false}
-        className={props.tone === "warning" ? "bg-warning" : undefined}
-        layout={layoutTransition}
-        style={[props.style, animatedShapeStyle]}
-      >
-        {props.children}
-      </Animated.View>
     </Animated.View>
   );
 }

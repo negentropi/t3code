@@ -978,7 +978,7 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
       placeholderLabel.text = placeholder
       textView.accessibilityLabel = placeholder
     } else {
-      let color = UIColor(composerHex: theme.placeholder) ?? .placeholderText
+      let color = UIColor(composerHex: theme.placeholder) ?? .secondaryLabel
       var attributes = baseAttributes()
       attributes[.foregroundColor] = color
       let text = NSMutableAttributedString(string: placeholder, attributes: attributes)
@@ -1421,7 +1421,7 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
 
   private func applyTheme() {
     textView.textColor = UIColor(composerHex: theme.text) ?? .label
-    placeholderLabel.textColor = UIColor(composerHex: theme.placeholder) ?? .placeholderText
+    placeholderLabel.textColor = UIColor(composerHex: theme.placeholder) ?? .secondaryLabel
     applyPlaceholder()
     tintColor = UIColor.systemBlue
   }

@@ -363,7 +363,8 @@ export function ComposerEditor({
       return true;
     },
   }));
-  const themeJson = JSON.stringify(createNativeComposerTheme(theme));
+  // Empty colors make the native editor use the system label colors, which adapt on glass.
+  const themeJson = JSON.stringify({ text: "", placeholder: "" });
   const resolvedTextStyle = StyleSheet.flatten(textStyle) ?? {};
   return (
     <NativeView
