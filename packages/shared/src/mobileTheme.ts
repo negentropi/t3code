@@ -652,16 +652,21 @@ export function themeColorWithAlpha(color: string, alpha: number): string {
 
 /**
  * Untinted Liquid Glass lets bright or dark content wash out its text. `backing` goes behind the
- * glass, and `quietText` stays readable on it where the theme's own greys do not.
+ * glass, and `quietText` is the theme's placeholder, strengthened where that glass needs it.
  */
 export function glassColors(
-  variables: Record<"--color-screen" | "--color-foreground", string>,
+  variables: Record<"--color-screen" | "--color-placeholder", string>,
   appearance: MobileThemeAppearance,
 ) {
-  const { "--color-screen": screen, "--color-foreground": foreground } = variables;
+  const { "--color-screen": screen, "--color-placeholder": placeholder } = variables;
+  // In screenshots, backed glass over white (dark mode) or black (light mode) looks like `worstGlass`.
+  const [opacity, worstGlass] =
+    appearance === "dark"
+      ? [0.87, flattenThemeColor(themeColorWithAlpha(screen, 0.39), "#8a8a8a")]
+      : [0.5, flattenThemeColor(themeColorWithAlpha(screen, 0.2), "#afafaf")];
   return {
-    backing: themeColorWithAlpha(screen, appearance === "dark" ? 0.87 : 0.5),
-    quietText: flattenThemeColor(themeColorWithAlpha(foreground, 0.87), screen),
+    backing: themeColorWithAlpha(screen, opacity),
+    quietText: themeColorWithContrast(placeholder, worstGlass),
   };
 }
 
