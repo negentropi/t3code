@@ -137,18 +137,26 @@ describe("mobile themes", () => {
       const glass = { dark: { lift: 69, gain: 0.45 }, light: { lift: 140, gain: 0.4 } };
       for (const appearance of ["light", "dark"] as const) {
         const variables = getMobileThemeRuntimeVariables(themeId, appearance, "ios");
-        const { backing, quietText } = glassColors(variables, appearance);
+        const { backing, text } = glassColors(variables["--color-screen"], appearance);
         const { lift, gain } = glass[appearance];
         for (const picture of ["#ffffff", "#000000"]) {
           const surface = flattenThemeColor(backing, picture).replace(/[\da-f]{2}/g, (channel) =>
             Math.round(lift + gain * Number.parseInt(channel, 16)).toString(16),
           );
-          expect(
-            contrastRatio(quietText, surface),
-            `${appearance}: ${quietText} on ${surface} over ${picture}`,
-          ).toBeGreaterThanOrEqual(4.5);
+          for (const role of [
+            "--color-foreground-secondary",
+            "--color-foreground-muted",
+            "--color-placeholder",
+          ] as const) {
+            expect(
+              contrastRatio(text(variables[role]), surface),
+              `${appearance}: ${role} over ${picture}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
         }
       }
+      // Black contrasts more with this dark custom screen, but the hint must stay light.
+      expect(glassColors("#606060", "dark").text("#ffffff")).toBe("#ffffff");
     },
   );
 

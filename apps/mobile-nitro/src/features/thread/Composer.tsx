@@ -592,7 +592,7 @@ function ModelChip(props: {
           {title}
         </Text>
       )}
-      <Icon name="chevron.down" size={10} color={theme.glassQuietText} />
+      <Icon name="chevron.down" size={10} color={theme.glassSecondary} />
     </Pressable>
   );
 }
@@ -2197,7 +2197,7 @@ export const Composer = memo(function Composer(props: {
                 placeholder={offeredPromptSuggestion ?? placeholder}
                 placeholderHint={offeredPromptSuggestion === null ? undefined : suggestionHint}
                 textColor={theme.foreground}
-                placeholderColor={theme.glassQuietText}
+                placeholderColor={theme.glassSecondary}
                 fontSize={FONT_SIZE}
                 font={uiFonts.regular}
                 lineHeight={LINE_HEIGHT}

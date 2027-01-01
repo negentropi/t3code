@@ -205,7 +205,9 @@ export function ComposerSurface(props: {
   readonly tone?: "warning";
 }) {
   const { themeAppearance, themeVariables: colors } = useAppearancePreferences();
-  const glass = NATIVE_LIQUID_GLASS_SUPPORTED ? glassColors(colors, themeAppearance) : null;
+  const glass = NATIVE_LIQUID_GLASS_SUPPORTED
+    ? glassColors(colors["--color-screen"], themeAppearance)
+    : null;
   const targetBorderRadius =
     typeof props.style.borderRadius === "number" ? props.style.borderRadius : 0;
   const shouldAnimate = props.animateLayout !== false && Platform.OS !== "android";
@@ -262,8 +264,8 @@ export function ComposerSurface(props: {
         {glass ? (
           <ScopedVariables
             variables={{
-              "--color-foreground-muted": glass.quietText,
-              "--color-placeholder": glass.quietText,
+              "--color-foreground-muted": glass.text(colors["--color-foreground-muted"]),
+              "--color-placeholder": glass.text(colors["--color-placeholder"]),
             }}
           >
             {props.children}
