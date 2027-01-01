@@ -16,6 +16,7 @@ import {
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
+import { isLiquidGlassSupported } from "nitro-ui-glass";
 import { Appearance } from "nitro-ui-renderer";
 
 import { preferencesAtom } from "../state/preferences.ts";
@@ -190,8 +191,7 @@ function buildTheme(
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
   const glass = glassTheme(v);
-  // Android draws no glass.
-  const glassText = Platform.OS === "ios" ? glass.text : v;
+  const glassText = isLiquidGlassSupported ? glass.text : v;
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -255,7 +255,7 @@ function buildTheme(
     chevron: v["--color-chevron"],
     inputBorder: v["--color-input-border"],
     glassFallback: v["--color-glass-fallback"],
-    /** Behind untinted Liquid Glass. Quiet text on any glass takes the `glass` colors below. */
+    /** Behind untinted Liquid Glass. Quiet text on it takes the `glass` colors below. */
     glassBackdrop: glass.backdrop,
     /** A solid border color turns into a dark or bright bar where the glass changes tone. */
     glassSeparator: themeColorWithAlpha(v["--color-foreground"], 0.12),

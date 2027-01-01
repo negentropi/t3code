@@ -1,4 +1,4 @@
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
+import { GlassView } from "expo-glass-effect";
 import type { ComponentProps, ReactNode, Ref } from "react";
 import {
   Platform,
@@ -13,6 +13,7 @@ import { ScopedVariables, withUniwind } from "uniwind";
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { cn } from "../../lib/cn";
 import { glassTheme } from "../../lib/mobileTheme";
+import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { GlassBackdrop } from "./GlassBackdrop";
 
@@ -22,10 +23,10 @@ const UniwindGlassView = withUniwind(GlassView, {
   tintColor: { fromClassName: "tintColorClassName", styleProperty: "accentColor" },
 });
 
-/** Makes muted, link and status colors readable on glass. Android draws no glass. */
+/** Makes muted, link and status colors readable on Liquid Glass. Other surfaces keep their colors. */
 export function GlassTextScope(props: { readonly children: ReactNode }) {
   const { themeVariables } = useAppearancePreferences();
-  if (Platform.OS !== "ios") return props.children;
+  if (!NATIVE_LIQUID_GLASS_SUPPORTED) return props.children;
   return (
     <ScopedVariables variables={glassTheme(themeVariables).text}>{props.children}</ScopedVariables>
   );
@@ -82,7 +83,6 @@ export function GlassSurface({
 }: GlassSurfaceProps) {
   const { themeAppearance } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
-  const supportsGlass = Platform.OS === "ios" && isGlassEffectAPIAvailable();
   const hasShadow = chrome !== "none" && Platform.OS !== "android";
   const surfaceStyle: ViewStyle = {
     borderRadius: MOBILE_SHAPE.glass,
@@ -94,7 +94,7 @@ export function GlassSurface({
     elevation: hasShadow ? 12 : 0,
   };
 
-  if (supportsGlass) {
+  if (NATIVE_LIQUID_GLASS_SUPPORTED) {
     return (
       <ThemedGlassView
         {...props}
@@ -131,7 +131,7 @@ export function GlassSurface({
       style={[surfaceStyle, style]}
     >
       <GlassBackdrop fallbackColor={fallbackColor} />
-      <GlassTextScope>{children}</GlassTextScope>
+      {children}
     </View>
   );
 }

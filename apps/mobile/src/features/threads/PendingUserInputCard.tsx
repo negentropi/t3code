@@ -27,6 +27,7 @@ import { useControlTheme } from "../../components/ui/useControlTheme";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { ListSection } from "../../components/ui/ListSection";
 import { cn } from "../../lib/cn";
+import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
 import { resolveMarkdownLinkPresentation } from "../../lib/markdownLinks";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
@@ -256,7 +257,10 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
           },
         )}`}
         onPress={props.onToggleCollapsed}
-        className="min-h-[44px] shrink justify-center active:scale-[0.97]"
+        className={cn(
+          "min-h-[44px] shrink justify-center",
+          NATIVE_LIQUID_GLASS_SUPPORTED ? "active:scale-[0.97]" : "active:opacity-70",
+        )}
       >
         <Chip
           glass

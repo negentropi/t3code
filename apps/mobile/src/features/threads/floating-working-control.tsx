@@ -21,7 +21,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
-import { GlassTextScope, ThemedGlassView } from "../../components/ui/GlassSurface";
+import { ThemedGlassView } from "../../components/ui/GlassSurface";
 import { glassTheme } from "../../lib/mobileTheme";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BrowserPreviewButton } from "../browser/browser-preview-button";
@@ -335,7 +335,7 @@ export function FloatingWorkingControl(props: {
             className="h-11 items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10"
             style={capsuleStyle}
           >
-            <GlassTextScope>{capsuleContent}</GlassTextScope>
+            {capsuleContent}
           </Animated.View>
 
           <Animated.View

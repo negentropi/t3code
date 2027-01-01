@@ -224,7 +224,7 @@ export function App() {
   );
 }
 
-/** iOS takes only the glass color; the full palette costs startup time there. */
+/** The only native chrome color iOS needs from JS. */
 function GlassBackdropSync() {
   const { glassBackdrop } = useTheme();
   useEffect(() => {
