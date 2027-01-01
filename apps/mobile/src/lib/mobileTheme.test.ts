@@ -155,10 +155,12 @@ describe("mobile themes", () => {
           }
         }
       }
-      // Black contrasts more with this dark custom screen, but the hint must stay light.
-      expect(glassColors("#606060", "dark").text("#ffffff")).toBe("#ffffff");
     },
   );
+
+  it("keeps hints light on a mid-grey dark theme's glass, where black contrasts more", () => {
+    expect(glassColors("#606060", "dark").text("#ffffff")).toBe("#ffffff");
+  });
 
   it.each(MOBILE_THEME_IDS)("separates %s filled groups from their sheets", (themeId) => {
     for (const appearance of ["light", "dark"] as const) {
