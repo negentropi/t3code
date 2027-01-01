@@ -217,6 +217,9 @@ describe("mobile themes", () => {
     // Black contrasts more with this screen, but the theme's text is light.
     const midTone = text({ "--color-screen": "#606060", "--color-foreground-muted": "#e9d5e0" });
     expect(relativeLuminance(midTone)).toBeGreaterThanOrEqual(relativeLuminance("#e9d5e0"));
+    // White contrasts more with this text, but it is the darker of the two.
+    const midText = text({ "--color-screen": "#ffffff", "--color-foreground": "#767676" });
+    expect(relativeLuminance(midText)).toBeLessThan(relativeLuminance("#767676"));
     const translucent = text({ "--color-foreground-muted": "rgba(255, 255, 255, 0.45)" });
     expect(translucent).toMatch(/^#[\da-f]{6}$/);
   });

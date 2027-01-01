@@ -99,7 +99,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Platform } from "nitro-ui-core";
-import { LiquidGlassView } from "nitro-ui-glass";
+import { isLiquidGlassSupported, LiquidGlassView } from "nitro-ui-glass";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import { Text, View, type ViewRef } from "nitro-ui-renderer";
 
@@ -421,7 +421,9 @@ function ComposerSurface(props: { readonly radius: number; readonly children: Re
       <View
         style={{
           cornerRadius: props.radius,
-          ...(Platform.OS === "android" ? {} : { background: theme.glassBackdrop }),
+          ...(Platform.OS === "android"
+            ? {}
+            : { background: isLiquidGlassSupported ? theme.glassBackdrop : theme.glassFallback }),
         }}
         layout={{ overflow: "hidden" }}
       >

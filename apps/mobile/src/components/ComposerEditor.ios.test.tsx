@@ -103,6 +103,7 @@ vi.mock("expo", () => ({ requireNativeView: () => NativeView }));
 // Vite resolves the platform-neutral module; the race lives in the iOS editor.
 vi.mock("../native/T3ComposerEditor", () => import("../native/T3ComposerEditor.ios"));
 vi.mock("react-native", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("uniwind", () => ({ useResolveClassNames: () => ({ color: "#000000" }) }));
 vi.mock("expo-file-system", () => ({
   Directory: class {
     create() {}

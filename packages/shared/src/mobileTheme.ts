@@ -671,19 +671,20 @@ type GlassTextVariables = Record<(typeof GLASS_TEXT_ROLES)[number], string>;
 
 /**
  * Regular Liquid Glass lets bright or dark content through, so text needs the screen color behind
- * it. `backing` is that color's opacity. `content` is what washes the text out most. Near that
- * point the glass draws each channel as `lift + gain * behind`, measured on iOS 27.3.
+ * it. `backing` is that color's opacity. `content` is what washes the text out most. Over it, the
+ * glass draws each channel as about `lift + gain * behind`, estimated from iOS 27.3 screenshots at
+ * the composer's first line: its brightest pixels for light text, typical ones for dark text.
  */
 const GLASS = {
-  lightText: { backing: 0.82, content: "#ffffff", lift: 58, gain: 0.55 },
+  lightText: { backing: 0.84, content: "#ffffff", lift: 63, gain: 0.5 },
   darkText: { backing: 0.5, content: "#000000", lift: 146, gain: 0.4 },
 } as const;
 
 const glassThemes = new WeakMap<object, { backdrop: string; text: GlassTextVariables }>();
 
 /**
- * The color to put behind untinted glass, and text roles raised to 4.5:1 on it over any content.
- * A mid-tone custom screen may only get close.
+ * The color to put behind untinted glass, and text roles raised to an estimated 4.5:1 on it over
+ * white or black content. A mid-tone custom screen may only get close.
  */
 export function glassTheme(
   variables: GlassTextVariables & Record<"--color-screen" | "--color-foreground", string>,
@@ -692,9 +693,9 @@ export function glassTheme(
   if (cached) return cached;
   const screen = variables["--color-screen"];
   const foreground = flattenThemeColor(variables["--color-foreground"], screen);
-  // Follow the theme's own text, not the appearance: a mid-tone screen could pick the other end.
+  // Follow the theme's own text: a mid-tone screen or text color could pick the other end.
   const { backing, content, lift, gain } =
-    themeColorContrastRatio(foreground, "#000000") > themeColorContrastRatio(foreground, "#ffffff")
+    themeColorContrastRatio(foreground, "#000000") > themeColorContrastRatio(screen, "#000000")
       ? GLASS.lightText
       : GLASS.darkText;
   const backdrop = themeColorWithAlpha(screen, backing);

@@ -5,6 +5,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import { formatTokens } from "@t3tools/shared/usageFormat";
 import * as Atom from "effect/reactivity/Atom";
+import { Platform } from "nitro-ui-core";
 import { Text } from "nitro-ui-renderer";
 
 import { keepFullHistoryAtom, setKeepFullHistory } from "../../state/composerDrafts.ts";
@@ -95,7 +96,8 @@ export function CompactBeforeSendControl(props: {
   const theme = useTheme();
   const label = formatTokens(props.tokens);
   const compacts = !props.keepFullHistory;
-  const color = compacts ? theme.foreground : theme.glassSecondary;
+  const onGlass = Platform.OS === "ios";
+  const color = compacts ? theme.foreground : onGlass ? theme.glassSecondary : theme.muted;
   return (
     <Pressable
       onPress={() => {
@@ -115,7 +117,7 @@ export function CompactBeforeSendControl(props: {
       <Icon
         name="arrow.down.right.and.arrow.up.left"
         size={14}
-        color={compacts ? theme.foreground : theme.glassSecondary}
+        color={compacts || onGlass ? color : theme.iconSubtle}
       />
       <Text fontSize={13} fontWeight="medium" color={color} numberOfLines={1} iosRenderer="label">
         {label}
