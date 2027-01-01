@@ -12,6 +12,7 @@ import { withUniwind } from "uniwind";
 
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { cn } from "../../lib/cn";
+import { glassColors } from "../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { GlassBackdrop } from "./GlassBackdrop";
 
@@ -46,7 +47,7 @@ export function GlassSurface({
   style,
   ...props
 }: GlassSurfaceProps) {
-  const { themeAppearance } = useAppearancePreferences();
+  const { themeAppearance, themeVariables } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
   const supportsGlass = Platform.OS === "ios" && isGlassEffectAPIAvailable();
   const hasShadow = chrome !== "none" && Platform.OS !== "android";
@@ -77,7 +78,13 @@ export function GlassSurface({
           tintColorClassName ?? (tintColor === undefined ? "accent-glass-tint" : undefined)
         }
         colorScheme={isDarkMode ? "dark" : "light"}
-        style={[surfaceStyle, style]}
+        style={[
+          surfaceStyle,
+          chrome === "none" && {
+            backgroundColor: glassColors(themeVariables, themeAppearance).backing,
+          },
+          style,
+        ]}
       >
         {children}
       </ThemedGlassView>

@@ -1089,7 +1089,7 @@ function MenuPopover(props: {
         cornerRadius: 16,
         ...(Platform.OS === "android"
           ? { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }
-          : {}),
+          : { background: theme.glassBacking }),
       }}
       layout={{ overflow: "hidden" }}
     >

@@ -5,6 +5,7 @@ import {
   findCustomMobileTheme,
   PROJECT_ICON_COLORS,
   flattenThemeColor,
+  glassColors,
   getMobileThemeVariables,
   iconTileColor,
   type MobileThemeAppearance,
@@ -15,6 +16,7 @@ import {
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
+import { isLiquidGlassSupported } from "nitro-ui-glass";
 import { Appearance } from "nitro-ui-renderer";
 
 import { preferencesAtom } from "../state/preferences.ts";
@@ -188,6 +190,7 @@ function buildTheme(
       : themeId === "material-you"
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
+  const glass = glassColors(v, appearance);
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -252,6 +255,8 @@ function buildTheme(
     inputBorder: v["--color-input-border"],
     glassFallback: v["--color-glass-fallback"],
     glassSurface: v["--color-glass-surface"],
+    glassBacking: glass.backing,
+    glassQuietText: isLiquidGlassSupported ? glass.quietText : v["--color-foreground-secondary"],
     cardAlt: v["--color-card-alt"],
     subtleStrong: v["--color-subtle-strong"],
     iconTile: v["--color-icon-tile"],

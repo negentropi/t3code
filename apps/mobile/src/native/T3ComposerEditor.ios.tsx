@@ -18,6 +18,7 @@ import {
 } from "react";
 import type { NativeSyntheticEvent, StyleProp, ViewProps, ViewStyle } from "react-native";
 import { StyleSheet } from "react-native";
+import { useResolveClassNames } from "uniwind";
 
 import {
   composerChipSizeSuffix,
@@ -179,6 +180,8 @@ export function ComposerEditor({
   }
   const bodyText = useComposerTextRole();
   const theme = useUniwindTheme();
+  // The composer's glass overrides this color for everything on it.
+  const { color: placeholderColor } = useResolveClassNames("text-placeholder");
   const fontFamily = useAppearancePreferences().fontFamilies.regular;
 
   const skillLabels = useMemo(() => composerSkillLabels(skills), [skills]);
@@ -363,7 +366,9 @@ export function ComposerEditor({
       return true;
     },
   }));
-  const themeJson = JSON.stringify(createNativeComposerTheme(theme));
+  const themeJson = JSON.stringify(
+    createNativeComposerTheme({ ...theme, "--color-placeholder": String(placeholderColor) }),
+  );
   const resolvedTextStyle = StyleSheet.flatten(textStyle) ?? {};
   return (
     <NativeView

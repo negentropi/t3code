@@ -414,6 +414,7 @@ function ComposerSurface(props: { readonly radius: number; readonly children: Re
               borderColor: theme.composerBorder,
             }
           : {
+              background: theme.glassBacking,
               boxShadow: [{ offsetX: 0, offsetY: 6, blurRadius: 28, color: theme.composerShadow }],
             }),
       }}
@@ -591,7 +592,7 @@ function ModelChip(props: {
           {title}
         </Text>
       )}
-      <Icon name="chevron.down" size={10} color={theme.secondary} />
+      <Icon name="chevron.down" size={10} color={theme.glassQuietText} />
     </Pressable>
   );
 }
@@ -2196,7 +2197,7 @@ export const Composer = memo(function Composer(props: {
                 placeholder={offeredPromptSuggestion ?? placeholder}
                 placeholderHint={offeredPromptSuggestion === null ? undefined : suggestionHint}
                 textColor={theme.foreground}
-                placeholderColor={theme.secondary}
+                placeholderColor={theme.glassQuietText}
                 fontSize={FONT_SIZE}
                 font={uiFonts.regular}
                 lineHeight={LINE_HEIGHT}
