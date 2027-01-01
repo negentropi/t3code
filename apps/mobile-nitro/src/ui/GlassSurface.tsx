@@ -22,7 +22,7 @@ export function GlassSurface(props: {
     return (
       <LiquidGlassView
         interactive={props.interactive ?? false}
-        style={{ cornerRadius: props.cornerRadius, background: theme.glassBacking }}
+        style={{ cornerRadius: props.cornerRadius }}
         layout={props.layout}
       >
         {props.children}

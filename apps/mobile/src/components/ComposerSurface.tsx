@@ -204,8 +204,8 @@ export function ComposerSurface(props: {
   readonly animateLayout?: boolean;
   readonly tone?: "warning";
 }) {
-  const colors = useUniwindTheme();
-  const { quietText } = glassColors(colors, useAppearancePreferences().themeAppearance);
+  const { themeAppearance, themeVariables: colors } = useAppearancePreferences();
+  const glass = NATIVE_LIQUID_GLASS_SUPPORTED ? glassColors(colors, themeAppearance) : null;
   const targetBorderRadius =
     typeof props.style.borderRadius === "number" ? props.style.borderRadius : 0;
   const shouldAnimate = props.animateLayout !== false && Platform.OS !== "android";
@@ -246,7 +246,10 @@ export function ComposerSurface(props: {
         pointerEvents="none"
         tintColor="transparent"
         layout={layoutTransition}
-        style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
+        style={[
+          { position: "absolute", inset: 0, backgroundColor: glass?.backing },
+          animatedShapeStyle,
+        ]}
       >
         {null}
       </AnimatedGlassSurface>
@@ -256,15 +259,18 @@ export function ComposerSurface(props: {
         layout={layoutTransition}
         style={[props.style, animatedShapeStyle]}
       >
-        <ScopedVariables
-          variables={
-            NATIVE_LIQUID_GLASS_SUPPORTED
-              ? { "--color-foreground-muted": quietText, "--color-placeholder": quietText }
-              : {}
-          }
-        >
-          {props.children}
-        </ScopedVariables>
+        {glass ? (
+          <ScopedVariables
+            variables={{
+              "--color-foreground-muted": glass.quietText,
+              "--color-placeholder": glass.quietText,
+            }}
+          >
+            {props.children}
+          </ScopedVariables>
+        ) : (
+          props.children
+        )}
       </Animated.View>
     </Animated.View>
   );

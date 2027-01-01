@@ -190,7 +190,7 @@ function buildTheme(
       : themeId === "material-you"
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
-  const glass = glassColors(v, appearance);
+  const glass = isLiquidGlassSupported ? glassColors(v, appearance) : undefined;
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -255,8 +255,8 @@ function buildTheme(
     inputBorder: v["--color-input-border"],
     glassFallback: v["--color-glass-fallback"],
     glassSurface: v["--color-glass-surface"],
-    glassBacking: glass.backing,
-    glassQuietText: isLiquidGlassSupported ? glass.quietText : v["--color-foreground-secondary"],
+    glassBacking: glass?.backing,
+    glassQuietText: glass?.quietText ?? v["--color-foreground-secondary"],
     cardAlt: v["--color-card-alt"],
     subtleStrong: v["--color-subtle-strong"],
     iconTile: v["--color-icon-tile"],

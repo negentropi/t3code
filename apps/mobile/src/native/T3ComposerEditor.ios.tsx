@@ -180,7 +180,7 @@ export function ComposerEditor({
   }
   const bodyText = useComposerTextRole();
   const theme = useUniwindTheme();
-  // The composer's glass overrides this color for everything on it.
+  // The message box's glass overrides this color, which `theme` does not see.
   const { color: placeholderColor } = useResolveClassNames("text-placeholder");
   const fontFamily = useAppearancePreferences().fontFamilies.regular;
 

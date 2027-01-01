@@ -130,24 +130,27 @@ describe("mobile themes", () => {
     }
   });
 
-  it.each(MOBILE_THEME_IDS)("keeps quiet text readable on %s glass over pictures", (themeId) => {
-    // Regular Liquid Glass, as brightness in and out, fitted to iOS 27.3 simulator screenshots.
-    const glass = { dark: { lift: 69, gain: 0.45 }, light: { lift: 140, gain: 0.4 } };
-    for (const appearance of ["light", "dark"] as const) {
-      const variables = getMobileThemeRuntimeVariables(themeId, appearance, "ios");
-      const { backing, quietText } = glassColors(variables, appearance);
-      const { lift, gain } = glass[appearance];
-      for (const picture of ["#ffffff", "#000000"]) {
-        const surface = flattenThemeColor(backing, picture).replace(/[\da-f]{2}/g, (channel) =>
-          Math.min(255, Math.round(lift + gain * Number.parseInt(channel, 16))).toString(16),
-        );
-        expect(
-          contrastRatio(quietText, surface),
-          `${appearance}: ${quietText} on ${surface} over ${picture}`,
-        ).toBeGreaterThanOrEqual(4.5);
+  it.each(MOBILE_THEME_IDS)(
+    "keeps quiet text readable on estimated %s glass over pictures",
+    (themeId) => {
+      // Regular Liquid Glass, as brightness in and out, fitted to iOS 27.3 simulator screenshots.
+      const glass = { dark: { lift: 69, gain: 0.45 }, light: { lift: 140, gain: 0.4 } };
+      for (const appearance of ["light", "dark"] as const) {
+        const variables = getMobileThemeRuntimeVariables(themeId, appearance, "ios");
+        const { backing, quietText } = glassColors(variables, appearance);
+        const { lift, gain } = glass[appearance];
+        for (const picture of ["#ffffff", "#000000"]) {
+          const surface = flattenThemeColor(backing, picture).replace(/[\da-f]{2}/g, (channel) =>
+            Math.round(lift + gain * Number.parseInt(channel, 16)).toString(16),
+          );
+          expect(
+            contrastRatio(quietText, surface),
+            `${appearance}: ${quietText} on ${surface} over ${picture}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
       }
-    }
-  });
+    },
+  );
 
   it.each(MOBILE_THEME_IDS)("separates %s filled groups from their sheets", (themeId) => {
     for (const appearance of ["light", "dark"] as const) {
