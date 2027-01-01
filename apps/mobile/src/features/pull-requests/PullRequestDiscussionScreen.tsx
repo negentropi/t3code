@@ -320,6 +320,7 @@ function Discussion({ params }: { params: PullRequestParams & { readonly discuss
           >
             <PullRequestCompletionSuggestions completions={completions} />
             <GlassSurface
+              backed
               chrome="none"
               onLayout={(event) => setComposerHeight(event.nativeEvent.layout.height)}
               className="flex-row items-end gap-1 p-1"

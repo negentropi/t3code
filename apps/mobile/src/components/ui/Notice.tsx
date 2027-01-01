@@ -85,7 +85,7 @@ export function Notice(props: {
   );
   if (props.floating && Platform.OS === "ios")
     return (
-      <GlassSurface className="p-4" style={{ borderRadius: 20 }}>
+      <GlassSurface backed className="p-4" style={{ borderRadius: 20 }}>
         {content}
       </GlassSurface>
     );

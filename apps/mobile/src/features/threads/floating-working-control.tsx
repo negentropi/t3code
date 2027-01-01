@@ -1,5 +1,5 @@
 import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
-import { GlassContainer, GlassView } from "expo-glass-effect";
+import { GlassContainer } from "expo-glass-effect";
 import { useGT, plural, part } from "gt-react-native";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "react-native";
@@ -7,6 +7,7 @@ import Animated, {
   Easing,
   FadeIn,
   FadeOut,
+  interpolateColor,
   ReduceMotion,
   type SharedValue,
   useAnimatedStyle,
@@ -21,6 +22,9 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
+import { GlassTextScope, ThemedGlassView } from "../../components/ui/GlassSurface";
+import { glassTheme } from "../../lib/mobileTheme";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BrowserPreviewButton } from "../browser/browser-preview-button";
 import { DevicePreviewButton } from "../devices/device-preview-button";
 import type { FloatingStatusAction, FloatingWorkingStatus } from "./floating-working-status";
@@ -44,14 +48,11 @@ const CONTROL_SEPARATION = (CONTROL_ROW_GAP + SCROLL_BUTTON_WIDTH) / 2;
 const LABEL_ENTERING = FadeIn.duration(160).delay(80).reduceMotion(ReduceMotion.System);
 const LABEL_EXITING = FadeOut.duration(100).reduceMotion(ReduceMotion.System);
 
-// Expo reapplies glass after layout or reattachment, restoring material UIKit can lose behind visible labels.
-const UniwindGlassView = withUniwind(GlassView, {
-  style: { fromClassName: "className" },
-});
 const UniwindGlassContainer = withUniwind(GlassContainer, {
   style: { fromClassName: "className" },
 });
-const AnimatedGlassView = Animated.createAnimatedComponent(UniwindGlassView);
+// Expo reapplies glass after layout or reattachment, restoring material UIKit can lose behind visible labels.
+const AnimatedGlassView = Animated.createAnimatedComponent(ThemedGlassView);
 
 // Segment widths feed back into labelWidth; ignore sub-point changes to avoid rounding-driven ellipsis loops.
 function settleWidth(next: number) {
@@ -125,6 +126,11 @@ export function FloatingWorkingControl(props: {
   }));
   const arrowTransformStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -CONTROL_SEPARATION * (1 - separationProgress.value) }],
+  }));
+  const { backdrop } = glassTheme(useAppearancePreferences().themeVariables);
+  // The hidden arrow keeps its view without glass, so its backing has to fade too.
+  const arrowBackingStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(separationProgress.value, [0, 1], ["transparent", backdrop]),
   }));
   const arrowContentStyle = useAnimatedStyle(() => ({
     opacity: separationProgress.value,
@@ -345,6 +351,7 @@ export function FloatingWorkingControl(props: {
         >
           {/* No overflow-hidden on interactive GlassView: clipsToBounds clips UIKit's interactive glass highlight inside the expanding rim. */}
           <AnimatedGlassView
+            backed
             colorScheme={props.colorScheme}
             glassEffectStyle="regular"
             isInteractive={capsuleInteractive}
@@ -356,6 +363,7 @@ export function FloatingWorkingControl(props: {
           </AnimatedGlassView>
 
           <AnimatedGlassView
+            backed
             colorScheme={props.colorScheme}
             glassEffectStyle={{ style: props.showScrollToEnd ? "regular" : "none", animate: true }}
             isInteractive
@@ -363,7 +371,7 @@ export function FloatingWorkingControl(props: {
             accessibilityElementsHidden={!props.showScrollToEnd}
             importantForAccessibility={props.showScrollToEnd ? "auto" : "no-hide-descendants"}
             className="h-11 w-11 items-center justify-center rounded-full"
-            style={arrowTransformStyle}
+            style={[arrowTransformStyle, arrowBackingStyle]}
           >
             <Animated.View style={arrowContentStyle}>
               <ScrollToEndButton disabled={!props.showScrollToEnd} onPress={props.onScrollToEnd} />
@@ -377,7 +385,7 @@ export function FloatingWorkingControl(props: {
             className="h-11 items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10"
             style={capsuleStyle}
           >
-            {capsuleContent}
+            <GlassTextScope>{capsuleContent}</GlassTextScope>
           </Animated.View>
 
           <Animated.View
@@ -396,14 +404,15 @@ export function FloatingWorkingControl(props: {
           </Animated.View>
         </View>
       ) : NATIVE_LIQUID_GLASS_SUPPORTED ? (
-        <UniwindGlassView
+        <ThemedGlassView
+          backed
           colorScheme={props.colorScheme}
           glassEffectStyle="regular"
           isInteractive
           className="h-11 w-11 items-center justify-center rounded-full"
         >
           <ScrollToEndButton onPress={props.onScrollToEnd} />
-        </UniwindGlassView>
+        </ThemedGlassView>
       ) : (
         <ControlPill
           accessibilityLabel={gt`Scroll to end`}

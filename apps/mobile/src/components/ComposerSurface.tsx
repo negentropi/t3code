@@ -25,7 +25,7 @@ import {
 import type { ScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
 import { MOBILE_TYPOGRAPHY } from "../lib/typography";
 import { useUniwindTheme } from "../lib/useUniwindTheme";
-import { GlassSurface } from "./ui/GlassSurface";
+import { GlassSurface, GlassTextScope } from "./ui/GlassSurface";
 
 const COLLAPSED_EDITOR_DEFAULT_INSET = 6;
 // iOS puts line-height slack above glyphs. DM Sans's lowercase midline is
@@ -232,6 +232,7 @@ export function ComposerSurface(props: {
       ]}
     >
       <AnimatedGlassSurface
+        backed
         chrome="none"
         fallbackColor={colors["--color-composer-surface"]}
         fallbackClassName="border border-composer-border"
@@ -249,7 +250,7 @@ export function ComposerSurface(props: {
         layout={layoutTransition}
         style={[props.style, animatedShapeStyle]}
       >
-        {props.children}
+        <GlassTextScope>{props.children}</GlassTextScope>
       </Animated.View>
     </Animated.View>
   );

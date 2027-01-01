@@ -54,7 +54,7 @@ export function PendingReviewComments(props: {
             accessibilityTitle={m(msg`Remove ${{ name: record.label }}`)}
             layout={{ width: 32, height: 36, alignItems: "center", justifyContent: "center" }}
           >
-            <Icon name="xmark" size={10} color={theme.secondary} />
+            <Icon name="xmark" size={10} color={theme.glassSecondary} />
           </Pressable>
         </GlassSurface>
       ))}

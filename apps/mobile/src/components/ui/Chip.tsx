@@ -1,16 +1,10 @@
-import { GlassView } from "expo-glass-effect";
 import { Pressable, View } from "react-native";
-import { withUniwind } from "uniwind";
 
 import { cn } from "../../lib/cn";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
 import { AppText } from "./AppText";
 import { SymbolView, type AppSymbolName } from "./AppSymbol";
-
-const ChipGlass = withUniwind(GlassView, {
-  style: { fromClassName: "className" },
-  tintColor: { fromClassName: "tintColorClassName", styleProperty: "accentColor" },
-});
+import { ThemedGlassView } from "./GlassSurface";
 
 export function Chip(props: {
   readonly label: string;
@@ -54,14 +48,15 @@ export function Chip(props: {
   );
   const body =
     props.glass && NATIVE_LIQUID_GLASS_SUPPORTED ? (
-      <ChipGlass
+      <ThemedGlassView
+        backed={!props.selected}
         isInteractive
         colorScheme={props.colorScheme}
         tintColorClassName={props.selected ? "accent-primary" : undefined}
         className={layout}
       >
         {content}
-      </ChipGlass>
+      </ThemedGlassView>
     ) : (
       <View
         className={cn(

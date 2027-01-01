@@ -2,8 +2,9 @@ import { useGT } from "gt-react-native";
 import { useId, useState } from "react";
 import { Platform, View } from "react-native";
 import { FormSheet, ScreenStack, ScreenStackHeaderRightView } from "react-native-screens";
-import { useResolveClassNames } from "uniwind";
+import { ScopedVariables, useResolveClassNames } from "uniwind";
 
+import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { nativeHeaderScrollEdgeEffects } from "../../native/StackHeader";
 import { formSheetDetents } from "../../native/sheet-surface";
 import { NativeHeader, NativeScreen } from "../../native/ThemedScreenStack";
@@ -32,6 +33,7 @@ export function Sheet(props: SheetProps) {
   const gt = useGT();
   const containerStyle = useResolveClassNames("bg-sheet");
   const { colors } = useControlTheme();
+  const { themeVariables } = useAppearancePreferences();
   const screenId = useId();
   const [kept, setKept] = useState(true);
   const isOpen = kept && props.open !== false;
@@ -84,53 +86,56 @@ export function Sheet(props: SheetProps) {
       onNativeDismiss={props.onClose}
     >
       {/* Flex children are not bounded by the FormSheet host, so pin to its edges. */}
-      <View collapsable={false} className="absolute inset-0 bg-sheet">
-        <ScreenStack style={{ flex: 1 }}>
-          <NativeScreen
-            activityState={2}
-            enabled
-            isNativeStack
-            screenId={`app-sheet-${screenId}`}
-            scrollEdgeEffects={HEADER_SCROLL_EDGE_EFFECTS}
-            className="flex-1 bg-sheet"
-          >
-            <SheetOpenContext value={isOpen}>{props.children}</SheetOpenContext>
-            <NativeHeader
-              {...HEADER_PROPS}
-              hideBackButton
-              title={props.title}
-              headerLeftBarButtonItems={confirm ? [closeItem] : undefined}
-              headerRightBarButtonItems={confirm ? confirmItems(confirm, screenId) : [closeItem]}
-            >
-              <ConfirmProgress confirm={confirm} />
-            </NativeHeader>
-          </NativeScreen>
-          {pages.map((page) => (
+      {/* A sheet opened from the composer must not inherit its glass text colors. */}
+      <ScopedVariables variables={themeVariables}>
+        <View collapsable={false} className="absolute inset-0 bg-sheet">
+          <ScreenStack style={{ flex: 1 }}>
             <NativeScreen
-              key={page.key}
               activityState={2}
               enabled
               isNativeStack
-              screenId={`app-sheet-page-${screenId}-${page.key}`}
+              screenId={`app-sheet-${screenId}`}
               scrollEdgeEffects={HEADER_SCROLL_EDGE_EFFECTS}
-              className="absolute inset-0 bg-sheet"
-              onDismissed={page.onBack}
+              className="flex-1 bg-sheet"
             >
-              <SheetOpenContext value={isOpen}>{page.children}</SheetOpenContext>
+              <SheetOpenContext value={isOpen}>{props.children}</SheetOpenContext>
               <NativeHeader
                 {...HEADER_PROPS}
-                title={page.title}
-                backButtonDisplayMode="minimal"
-                headerRightBarButtonItems={
-                  page.confirm ? confirmItems(page.confirm, `${screenId}-${page.key}`) : undefined
-                }
+                hideBackButton
+                title={props.title}
+                headerLeftBarButtonItems={confirm ? [closeItem] : undefined}
+                headerRightBarButtonItems={confirm ? confirmItems(confirm, screenId) : [closeItem]}
               >
-                <ConfirmProgress confirm={page.confirm} />
+                <ConfirmProgress confirm={confirm} />
               </NativeHeader>
             </NativeScreen>
-          ))}
-        </ScreenStack>
-      </View>
+            {pages.map((page) => (
+              <NativeScreen
+                key={page.key}
+                activityState={2}
+                enabled
+                isNativeStack
+                screenId={`app-sheet-page-${screenId}-${page.key}`}
+                scrollEdgeEffects={HEADER_SCROLL_EDGE_EFFECTS}
+                className="absolute inset-0 bg-sheet"
+                onDismissed={page.onBack}
+              >
+                <SheetOpenContext value={isOpen}>{page.children}</SheetOpenContext>
+                <NativeHeader
+                  {...HEADER_PROPS}
+                  title={page.title}
+                  backButtonDisplayMode="minimal"
+                  headerRightBarButtonItems={
+                    page.confirm ? confirmItems(page.confirm, `${screenId}-${page.key}`) : undefined
+                  }
+                >
+                  <ConfirmProgress confirm={page.confirm} />
+                </NativeHeader>
+              </NativeScreen>
+            ))}
+          </ScreenStack>
+        </View>
+      </ScopedVariables>
     </FormSheet>
   );
 }

@@ -214,7 +214,8 @@ export function CommentComposer(props: {
                 borderWidth: 1,
                 borderColor: theme.composerBorder,
               }
-            : {}),
+            : // The input's placeholder color cannot be set per input, so nothing may show through it.
+              { background: theme.screen }),
         }}
         layout={{
           flexDirection: "row",

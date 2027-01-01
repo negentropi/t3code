@@ -363,7 +363,7 @@ export function ComposerEditor({
       return true;
     },
   }));
-  const themeJson = JSON.stringify(createNativeComposerTheme(theme));
+  const themeJson = JSON.stringify(createNativeComposerTheme(theme, { onGlass: true }));
   const resolvedTextStyle = StyleSheet.flatten(textStyle) ?? {};
   return (
     <NativeView

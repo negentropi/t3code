@@ -1,5 +1,5 @@
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import type { ReactNode, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import {
   Platform,
   View,
@@ -8,18 +8,49 @@ import {
   type ViewProps,
   type ViewStyle,
 } from "react-native";
-import { withUniwind } from "uniwind";
+import { ScopedVariables, withUniwind } from "uniwind";
 
 import { MOBILE_SHAPE } from "../../lib/designTokens";
 import { cn } from "../../lib/cn";
+import { glassTheme } from "../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { GlassBackdrop } from "./GlassBackdrop";
 
 // Explicit mappings keep the native glassEffectStyle enum out of style-array conversion.
-const ThemedGlassView = withUniwind(GlassView, {
+const UniwindGlassView = withUniwind(GlassView, {
   style: { fromClassName: "className" },
   tintColor: { fromClassName: "tintColorClassName", styleProperty: "accentColor" },
 });
+
+/** Makes muted, link and status colors readable on backed glass. Android draws no glass. */
+export function GlassTextScope(props: { readonly children: ReactNode }) {
+  const { themeVariables } = useAppearancePreferences();
+  if (Platform.OS !== "ios") return props.children;
+  return (
+    <ScopedVariables variables={glassTheme(themeVariables).text}>{props.children}</ScopedVariables>
+  );
+}
+
+/**
+ * Native glass. Untinted glass needs `backed`, which puts the screen color behind it, or bright and
+ * dark content washes out its text.
+ */
+export function ThemedGlassView({
+  backed = false,
+  children,
+  style,
+  ...props
+}: ComponentProps<typeof UniwindGlassView> & { readonly backed?: boolean }) {
+  const { themeVariables } = useAppearancePreferences();
+  return (
+    <UniwindGlassView
+      {...props}
+      style={[backed && { backgroundColor: glassTheme(themeVariables).backdrop }, style]}
+    >
+      {backed ? <GlassTextScope>{children}</GlassTextScope> : children}
+    </UniwindGlassView>
+  );
+}
 
 interface GlassSurfaceProps extends ViewProps {
   readonly ref?: Ref<ViewInstance>;
@@ -29,6 +60,8 @@ interface GlassSurfaceProps extends ViewProps {
   readonly tintColor?: ColorValue | null;
   readonly tintColorClassName?: string;
   readonly chrome?: "default" | "none";
+  /** See `ThemedGlassView`. */
+  readonly backed?: boolean;
   readonly fallbackColor?: ColorValue;
   readonly fallbackClassName?: string;
 }
@@ -40,6 +73,7 @@ export function GlassSurface({
   chrome = "default",
   tintColor,
   tintColorClassName,
+  backed = false,
   fallbackColor,
   fallbackClassName,
   className,
@@ -64,6 +98,7 @@ export function GlassSurface({
     return (
       <ThemedGlassView
         {...props}
+        backed={backed}
         ref={ref}
         className={cn(
           chrome === "none"
@@ -96,7 +131,7 @@ export function GlassSurface({
       style={[surfaceStyle, style]}
     >
       <GlassBackdrop fallbackColor={fallbackColor} />
-      {children}
+      {backed ? <GlassTextScope>{children}</GlassTextScope> : children}
     </View>
   );
 }

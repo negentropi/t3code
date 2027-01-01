@@ -366,6 +366,8 @@ export function themeColorWithContrast(
   accent: string,
   surface: string | ReadonlyArray<string>,
   minimum = 4.5,
+  /** The end to blend toward. By default, whichever contrasts more with the surface. */
+  toward?: "#000000" | "#ffffff",
 ): string {
   const accentChannels = rgbChannels(accent);
   const surfaceChannels = (typeof surface === "string" ? [surface] : surface)
@@ -383,7 +385,10 @@ export function themeColorWithContrast(
 
   const black = [0, 0, 0] as const;
   const white = [255, 255, 255] as const;
-  const target = minimumContrast(black) >= minimumContrast(white) ? black : white;
+  const blendsToBlack = toward
+    ? toward === "#000000"
+    : minimumContrast(black) >= minimumContrast(white);
+  const target = blendsToBlack ? black : white;
   let readable: readonly [number, number, number] = target;
   let lowerAmount = 0;
   let upperAmount = 1;
@@ -648,6 +653,63 @@ export function themeColorWithAlpha(color: string, alpha: number): string {
   }
   const named = NAMED_COLORS[value.toLowerCase()];
   return named === undefined ? color : themeColorWithAlpha(`#${named}`, alpha);
+}
+
+const GLASS_TEXT_ROLES = [
+  "--color-foreground-secondary",
+  "--color-foreground-muted",
+  "--color-foreground-tertiary",
+  "--color-placeholder",
+  "--color-icon-muted",
+  "--color-icon-subtle",
+  "--color-primary-text",
+  "--color-danger-foreground",
+  "--color-warning-foreground",
+] as const;
+
+type GlassTextVariables = Record<(typeof GLASS_TEXT_ROLES)[number], string>;
+
+/**
+ * Regular Liquid Glass lets bright or dark content through, so text needs the screen color behind
+ * it. `backing` is that color's opacity. `content` is what washes the text out most. Near that
+ * point the glass draws each channel as `lift + gain * behind`, measured on iOS 27.3.
+ */
+const GLASS = {
+  lightText: { backing: 0.82, content: "#ffffff", lift: 58, gain: 0.55 },
+  darkText: { backing: 0.5, content: "#000000", lift: 146, gain: 0.4 },
+} as const;
+
+const glassThemes = new WeakMap<object, { backdrop: string; text: GlassTextVariables }>();
+
+/**
+ * The color to put behind untinted glass, and text roles raised to 4.5:1 on it over any content.
+ * A mid-tone custom screen may only get close.
+ */
+export function glassTheme(
+  variables: GlassTextVariables & Record<"--color-screen" | "--color-foreground", string>,
+) {
+  const cached = glassThemes.get(variables);
+  if (cached) return cached;
+  const screen = variables["--color-screen"];
+  const foreground = flattenThemeColor(variables["--color-foreground"], screen);
+  // Follow the theme's own text, not the appearance: a mid-tone screen could pick the other end.
+  const { backing, content, lift, gain } =
+    themeColorContrastRatio(foreground, "#000000") > themeColorContrastRatio(foreground, "#ffffff")
+      ? GLASS.lightText
+      : GLASS.darkText;
+  const backdrop = themeColorWithAlpha(screen, backing);
+  const behind = rgbChannels(flattenThemeColor(backdrop, content)) ?? [0, 0, 0];
+  const glass = behind.map((channel) => Math.min(255, Math.round(lift + gain * channel)));
+  const surface = flattenThemeColor(`rgb(${glass.join(", ")})`, screen);
+  const text = Object.fromEntries(
+    GLASS_TEXT_ROLES.map((role) => [
+      role,
+      themeColorWithContrast(flattenThemeColor(variables[role], screen), surface, 4.5, content),
+    ]),
+  ) as GlassTextVariables;
+  const theme = { backdrop, text };
+  glassThemes.set(variables, theme);
+  return theme;
 }
 
 export function createMobileThemeVariables(

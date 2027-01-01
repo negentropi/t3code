@@ -403,7 +403,7 @@ export function LinkedThreadScreen(props?: { readonly inspector?: LinkedThreadIn
         <Text fontSize={14} fontWeight="bold" color={theme.foreground}>
           {m(msg("Read-only"))}
         </Text>
-        <Text fontSize={12} color={theme.secondary} numberOfLines={1} iosRenderer="label">
+        <Text fontSize={12} color={theme.glassSecondary} numberOfLines={1} iosRenderer="label">
           {working
             ? m(msg`On ${{ label: target.label }} via ${{ via }} · Working`)
             : m(msg`On ${{ label: target.label }} via ${{ via }}`)}
