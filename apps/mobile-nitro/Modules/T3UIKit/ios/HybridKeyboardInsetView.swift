@@ -306,6 +306,10 @@ final class KeyboardInsetHostView: UIView {
     configuration.baseForegroundColor = .label
     configuration.cornerStyle = .capsule
     let button = UIButton(configuration: configuration)
+    if #available(iOS 26.0, *) {
+      button.layer.cornerRadius = scrollToEndSize / 2
+      GlassBacking.apply(to: button)
+    }
     button.accessibilityLabel = "Scroll to latest"
     return button
   }

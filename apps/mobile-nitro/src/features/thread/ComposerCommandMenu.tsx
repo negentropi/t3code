@@ -678,7 +678,8 @@ function ItemIcon(props: { readonly item: CommandItem; readonly theme: Theme }) 
   }
   if (item.type === "pull-request") {
     const status = pullRequestStatus(item.pullRequest);
-    return <Icon name={status.icon} size={14} color={toneColor(theme, status.tone)} />;
+    const color = status.tone === "muted" ? theme.glassMuted : toneColor(theme, status.tone);
+    return <Icon name={status.icon} size={14} color={color} />;
   }
   if (item.type === "thread")
     return <Icon name="text.bubble" size={14} color={theme.glassIconSubtle} />;
@@ -1088,17 +1089,16 @@ function MenuPopover(props: {
       style={{
         cornerRadius: 16,
         ...(isLiquidGlassSupported
-          ? {}
+          ? { background: theme.glassBackdrop }
           : { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }),
       }}
       layout={{ overflow: "hidden" }}
     >
       {!isLiquidGlassSupported ? null : (
         <LiquidGlassView
-          effect="clear"
-          tintColor={theme.glassSurface}
           interactive={false}
           isUserInteractionEnabled={false}
+          style={{ cornerRadius: 16 }}
           layout={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
         />
       )}

@@ -77,7 +77,7 @@ final class HybridT3UIKit: HybridT3UIKitSpec {
 
   func setComposeFabShown(shown: Bool) throws {}
 
-  // The navigation chrome is Android's. iOS takes only the text input colors from the config:
+  // The navigation chrome is Android's. iOS takes the glass backing and text input colors:
   // Nitro UI's TextInput has no color props, and a search field's caret is the system tint.
   // The RN app tints search with its navigation tint, so that caret has its own color.
   func setAndroidNavigationStyle(style: String) throws {
@@ -89,10 +89,12 @@ final class HybridT3UIKit: HybridT3UIKitSpec {
     else { return }
     let searchCursor = color("searchCursor") ?? cursor
     let prominentAction = color("prominentAction")
+    let glassBackdrop = color("glassBackdrop")
     DispatchQueue.main.async {
       TextInputTheme.colors = TextInputColors(text: text, placeholder: placeholder, cursor: cursor)
       SearchFieldTint.color = searchCursor
       SheetController.confirmTint = prominentAction
+      MainActor.assumeIsolated { GlassBacking.color = glassBackdrop }
     }
   }
 

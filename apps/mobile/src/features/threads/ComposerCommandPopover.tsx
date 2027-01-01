@@ -109,6 +109,7 @@ function PopoverSurface(props: { readonly children: React.ReactNode; readonly st
 
   return (
     <GlassSurface
+      backed
       glassEffectStyle="clear"
       tintColorClassName="accent-glass-surface"
       style={baseStyle}

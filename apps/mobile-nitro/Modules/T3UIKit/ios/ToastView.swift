@@ -83,6 +83,7 @@ final class ToastView: UIVisualEffectView {
     super.init(effect: nil)
     if #available(iOS 26.0, *) {
       effect = UIGlassEffect()
+      GlassBacking.apply(to: self)
     } else {
       effect = UIBlurEffect(style: .systemThickMaterial)
     }

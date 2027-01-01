@@ -379,7 +379,7 @@ export declare class T3UIKit extends HybridObject {
 
   /**
    * Syncs the native chrome palette from a JSON config. Android also takes the navigation colors
-   * and connection state; iOS takes only the TextInput colors.
+   * and connection state; iOS takes only the TextInput, accent and glass colors.
    */
   setAndroidNavigationStyle(style: string): void;
 

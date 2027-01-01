@@ -84,6 +84,7 @@ final class VoicePillView: UIVisualEffectView {
     super.init(effect: nil)
     if #available(iOS 26.0, *) {
       effect = UIGlassEffect()
+      GlassBacking.apply(to: self)
     } else {
       effect = UIBlurEffect(style: .systemChromeMaterial)
     }
@@ -175,7 +176,7 @@ final class VoicePillView: UIVisualEffectView {
     }, for: .touchUpInside)
 
     expandedTimeLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-    expandedTimeLabel.textColor = .secondaryLabel
+    expandedTimeLabel.textColor = .label
     expandedTimeLabel.setContentHuggingPriority(.required, for: .horizontal)
 
     var stopConfig = UIButton.Configuration.filled()

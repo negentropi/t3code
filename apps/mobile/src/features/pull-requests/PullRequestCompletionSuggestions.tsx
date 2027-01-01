@@ -74,6 +74,7 @@ export function PullRequestCompletionSuggestions({
   const copy = COPY[completions.kind];
   return (
     <GlassSurface
+      backed
       glassEffectStyle="clear"
       tintColorClassName="accent-glass-surface"
       style={{ borderRadius: 16, overflow: "hidden" }}

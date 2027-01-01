@@ -673,11 +673,11 @@ type GlassTextVariables = Record<(typeof GLASS_TEXT_ROLES)[number], string>;
  * Regular Liquid Glass lets bright or dark content through, so text needs the screen color behind
  * it. `backing` is that color's opacity. `content` is what washes the text out most. Over it, the
  * glass draws each channel as about `lift + gain * behind`, estimated from iOS 27.3 screenshots at
- * the composer's first line: its brightest pixels for light text, typical ones for dark text.
+ * the composer's first line, where the glass hides the least.
  */
 const GLASS = {
-  lightText: { backing: 0.84, content: "#ffffff", lift: 63, gain: 0.5 },
-  darkText: { backing: 0.5, content: "#000000", lift: 146, gain: 0.4 },
+  lightText: { backing: 0.87, content: "#ffffff", lift: 69, gain: 0.45 },
+  darkText: { backing: 0.5, content: "#000000", lift: 140, gain: 0.4 },
 } as const;
 
 const glassThemes = new WeakMap<object, { backdrop: string; text: GlassTextVariables }>();
