@@ -22,7 +22,7 @@ const UniwindGlassView = withUniwind(GlassView, {
   tintColor: { fromClassName: "tintColorClassName", styleProperty: "accentColor" },
 });
 
-/** Makes muted, link and status colors readable on backed glass. Android draws no glass. */
+/** Makes muted, link and status colors readable on glass. Android draws no glass. */
 export function GlassTextScope(props: { readonly children: ReactNode }) {
   const { themeVariables } = useAppearancePreferences();
   if (Platform.OS !== "ios") return props.children;
@@ -114,7 +114,7 @@ export function GlassSurface({
         colorScheme={isDarkMode ? "dark" : "light"}
         style={[surfaceStyle, style]}
       >
-        {children}
+        {backed ? children : <GlassTextScope>{children}</GlassTextScope>}
       </ThemedGlassView>
     );
   }
@@ -131,7 +131,7 @@ export function GlassSurface({
       style={[surfaceStyle, style]}
     >
       <GlassBackdrop fallbackColor={fallbackColor} />
-      {backed ? <GlassTextScope>{children}</GlassTextScope> : children}
+      <GlassTextScope>{children}</GlassTextScope>
     </View>
   );
 }

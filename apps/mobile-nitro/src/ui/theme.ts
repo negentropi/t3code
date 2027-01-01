@@ -190,6 +190,8 @@ function buildTheme(
         ? resolved
         : withVisibleSelection(applyAndroidThemeVariables(resolved, themeId, appearance));
   const glass = glassTheme(v);
+  // Android draws no glass.
+  const glassText = Platform.OS === "ios" ? glass.text : v;
   // Clerk's profile pages keep its build-time palette (the default theme) under any app theme.
   const clerk = getMobileThemeVariables(DEFAULT_MOBILE_THEME_ID, appearance);
   return {
@@ -253,12 +255,12 @@ function buildTheme(
     chevron: v["--color-chevron"],
     inputBorder: v["--color-input-border"],
     glassFallback: v["--color-glass-fallback"],
-    /** Behind Liquid Glass, with `glassSecondary` for its quiet text. Android draws no glass. */
+    /** Behind untinted Liquid Glass. Quiet text on any glass takes the `glass` colors below. */
     glassBackdrop: glass.backdrop,
-    glassSecondary:
-      Platform.OS === "ios"
-        ? glass.text["--color-foreground-secondary"]
-        : v["--color-foreground-secondary"],
+    glassSecondary: glassText["--color-foreground-secondary"],
+    glassMuted: glassText["--color-foreground-muted"],
+    glassTertiary: glassText["--color-foreground-tertiary"],
+    glassIconSubtle: glassText["--color-icon-subtle"],
     glassSurface: v["--color-glass-surface"],
     cardAlt: v["--color-card-alt"],
     subtleStrong: v["--color-subtle-strong"],
