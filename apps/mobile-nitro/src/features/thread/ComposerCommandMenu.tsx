@@ -76,8 +76,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { createContext, memo, use, useEffect, useLayoutEffect, useState } from "react";
-import { Platform } from "nitro-ui-core";
-import { LiquidGlassView } from "nitro-ui-glass";
+import { isLiquidGlassSupported, LiquidGlassView } from "nitro-ui-glass";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import {
   List,
@@ -681,9 +680,10 @@ function ItemIcon(props: { readonly item: CommandItem; readonly theme: Theme }) 
     const status = pullRequestStatus(item.pullRequest);
     return <Icon name={status.icon} size={14} color={toneColor(theme, status.tone)} />;
   }
-  if (item.type === "thread") return <Icon name="text.bubble" size={14} color={theme.iconSubtle} />;
+  if (item.type === "thread")
+    return <Icon name="text.bubble" size={14} color={theme.glassIconSubtle} />;
   if (item.type === "environment") {
-    return <Icon name={MACHINE_SYMBOLS[item.machine]} size={14} color={theme.iconSubtle} />;
+    return <Icon name={MACHINE_SYMBOLS[item.machine]} size={14} color={theme.glassIconSubtle} />;
   }
   const name =
     item.type === "path"
@@ -693,7 +693,7 @@ function ItemIcon(props: { readonly item: CommandItem; readonly theme: Theme }) 
       : item.type === "skill"
         ? SKILL_SOURCE_SYMBOL[resolveProviderSkillSourceKind(item.skill)]
         : "terminal";
-  return <Icon name={name} size={item.type === "path" ? 16 : 14} color={theme.iconSubtle} />;
+  return <Icon name={name} size={item.type === "path" ? 16 : 14} color={theme.glassIconSubtle} />;
 }
 
 function groupLabel(
@@ -741,7 +741,7 @@ function Row(props: {
           <Text
             fontSize={16}
             fontWeight="medium"
-            color={theme.muted}
+            color={theme.glassMuted}
             numberOfLines={1}
             iosRenderer="label"
           >
@@ -772,7 +772,7 @@ function Row(props: {
       {item.description === "" ? null : (
         <Text
           fontSize={13}
-          color={theme.muted}
+          color={theme.glassMuted}
           numberOfLines={1}
           iosRenderer="core-text"
           ellipsizeMode="tail"
@@ -1087,13 +1087,13 @@ function MenuPopover(props: {
     <View
       style={{
         cornerRadius: 16,
-        ...(Platform.OS === "android"
-          ? { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }
-          : {}),
+        ...(isLiquidGlassSupported
+          ? {}
+          : { background: theme.glassFallback, borderWidth: 1, borderColor: theme.border }),
       }}
       layout={{ overflow: "hidden" }}
     >
-      {Platform.OS === "android" ? null : (
+      {!isLiquidGlassSupported ? null : (
         <LiquidGlassView
           effect="clear"
           tintColor={theme.glassSurface}
@@ -1106,7 +1106,7 @@ function MenuPopover(props: {
         <Text
           fontSize={11}
           fontWeight="bold"
-          color={theme.muted}
+          color={theme.glassMuted}
           layout={{ paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 4 }}
         >
           {label}
@@ -1129,7 +1129,7 @@ function MenuPopover(props: {
       ) : (
         <Text
           fontSize={12}
-          color={theme.tertiary}
+          color={theme.glassTertiary}
           layout={{ paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 10 }}
         >
           {pullRequestNotice}

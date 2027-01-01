@@ -1,49 +1,20 @@
 import { MenuView } from "@react-native-menu/menu";
-import {
-  cloneElement,
-  isValidElement,
-  useMemo,
-  useRef,
-  type ComponentProps,
-  type ReactElement,
-} from "react";
-import type { ColorValue, PressableProps } from "react-native";
-import { withUniwind } from "uniwind";
+import { cloneElement, isValidElement, useMemo, useRef, type ReactElement } from "react";
+import type { PressableProps } from "react-native";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { withMenuActionIconColors } from "../../lib/menu-action-colors";
 import { perfProbe } from "../../features/development/perf-probe-hooks";
 import type { MenuProps } from "./Menu.types";
 
-const ThemedMenuView = withUniwind(
-  function NativeMenuView({
-    iconColor,
-    destructiveIconColor,
-    ...props
-  }: ComponentProps<typeof MenuView> & {
-    readonly iconColor?: ColorValue;
-    readonly destructiveIconColor?: ColorValue;
-  }) {
-    const actions = useMemo(
-      () =>
-        withMenuActionIconColors(props.actions, {
-          icon: iconColor,
-          destructiveIcon: destructiveIconColor,
-        }),
-      [props.actions, iconColor, destructiveIconColor],
-    );
-    return <MenuView {...props} actions={actions} />;
-  },
-  {
-    iconColor: { fromClassName: "iconColorClassName", styleProperty: "accentColor" },
-    destructiveIconColor: {
-      fromClassName: "destructiveIconColorClassName",
-      styleProperty: "accentColor",
-    },
-  },
-);
-
 export function Menu(props: MenuProps) {
-  const { themeAppearance } = useAppearancePreferences();
+  const { themeAppearance, themeVariables } = useAppearancePreferences();
+  // Menus draw their own surface, so a trigger on glass must not pass its text colors on.
+  const icon = themeVariables["--color-icon"];
+  const destructiveIcon = themeVariables["--color-danger-foreground"];
+  const actions = useMemo(
+    () => withMenuActionIconColors(props.actions, { icon, destructiveIcon }),
+    [props.actions, icon, destructiveIcon],
+  );
   const isDarkMode = themeAppearance === "dark";
   const menuPress = useRef({ isPreparing: false, isOpen: false, suppressPress: false });
   const pendingPress = useRef<(() => void) | null>(null);
@@ -108,13 +79,8 @@ export function Menu(props: MenuProps) {
       onPressAction(event);
     };
   return (
-    <ThemedMenuView
-      {...menuProps}
-      iconColorClassName="accent-icon"
-      destructiveIconColorClassName="accent-danger-foreground"
-      themeVariant={isDarkMode ? "dark" : "light"}
-    >
+    <MenuView {...menuProps} actions={actions} themeVariant={isDarkMode ? "dark" : "light"}>
       {children}
-    </ThemedMenuView>
+    </MenuView>
   );
 }

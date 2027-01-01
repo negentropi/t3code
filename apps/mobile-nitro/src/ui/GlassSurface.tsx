@@ -9,7 +9,8 @@ const glassSupported = Platform.OS === "ios" && isLiquidGlassSupported;
 
 /**
  * apps/mobile's floating glass: Liquid Glass on iOS 26+, else the theme's glass fallback with a rim.
- * `interactive` gives tappable glass UIKit's press response.
+ * `interactive` gives tappable glass UIKit's press response. Quiet text on it takes
+ * `theme.glassSecondary`.
  */
 export function GlassSurface(props: {
   readonly cornerRadius: number;
@@ -22,7 +23,10 @@ export function GlassSurface(props: {
     return (
       <LiquidGlassView
         interactive={props.interactive ?? false}
-        style={{ cornerRadius: props.cornerRadius }}
+        style={{
+          cornerRadius: props.cornerRadius,
+          background: theme.glassBackdrop,
+        }}
         layout={props.layout}
       >
         {props.children}

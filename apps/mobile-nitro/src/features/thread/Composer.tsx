@@ -99,7 +99,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Platform } from "nitro-ui-core";
-import { LiquidGlassView } from "nitro-ui-glass";
+import { isLiquidGlassSupported, LiquidGlassView } from "nitro-ui-glass";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import { Text, View, type ViewRef } from "nitro-ui-renderer";
 
@@ -400,7 +400,7 @@ function SendButton(props: {
   );
 }
 
-/** apps/mobile's surface: untinted glass on iOS; elevated card surface + border on Android. */
+/** apps/mobile's surface: untinted glass over the screen color on iOS; elevated card surface + border on Android. */
 function ComposerSurface(props: { readonly radius: number; readonly children: React.ReactNode }) {
   const theme = useTheme();
   return (
@@ -418,7 +418,15 @@ function ComposerSurface(props: { readonly radius: number; readonly children: Re
             }),
       }}
     >
-      <View style={{ cornerRadius: props.radius }} layout={{ overflow: "hidden" }}>
+      <View
+        style={{
+          cornerRadius: props.radius,
+          ...(Platform.OS === "android"
+            ? {}
+            : { background: isLiquidGlassSupported ? theme.glassBackdrop : theme.glassFallback }),
+        }}
+        layout={{ overflow: "hidden" }}
+      >
         {/* Rounded itself so UIKit draws the glass rim along the pill; a square glass
             clipped by its parent loses the rim and reads as a flat fill. */}
         {Platform.OS === "android" ? null : (
@@ -449,7 +457,7 @@ const LEVEL_PILL_BARS = Math.floor((LEVEL_PILL_WIDTH + WAVEFORM_BAR_GAP) / WAVEF
 /** Floats above the composer so its height doesn't change the conversation's inset. */
 function DictationLevelPill(props: { readonly levels: ReadonlyArray<number> }) {
   const theme = useTheme();
-  const barStyle = { background: theme.secondary, cornerRadius: WAVEFORM_BAR_WIDTH / 2 };
+  const barStyle = { background: theme.glassSecondary, cornerRadius: WAVEFORM_BAR_WIDTH / 2 };
   const maxDelta = LEVEL_PILL_BAR_HEIGHT - WAVEFORM_BAR_MIN_HEIGHT;
   return (
     <View
@@ -591,7 +599,7 @@ function ModelChip(props: {
           {title}
         </Text>
       )}
-      <Icon name="chevron.down" size={10} color={theme.secondary} />
+      <Icon name="chevron.down" size={10} color={theme.glassSecondary} />
     </Pressable>
   );
 }
@@ -2196,7 +2204,7 @@ export const Composer = memo(function Composer(props: {
                 placeholder={offeredPromptSuggestion ?? placeholder}
                 placeholderHint={offeredPromptSuggestion === null ? undefined : suggestionHint}
                 textColor={theme.foreground}
-                placeholderColor={theme.secondary}
+                placeholderColor={theme.glassSecondary}
                 fontSize={FONT_SIZE}
                 font={uiFonts.regular}
                 lineHeight={LINE_HEIGHT}
