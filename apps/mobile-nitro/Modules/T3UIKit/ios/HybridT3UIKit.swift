@@ -84,17 +84,20 @@ final class HybridT3UIKit: HybridT3UIKitSpec {
     guard let json = try? JSONSerialization.jsonObject(with: Data(style.utf8)) as? [String: Any]
     else { return }
     func color(_ key: String) -> UIColor? { (json[key] as? String).flatMap(cssColor) }
+    if let glassBackdrop = color("glassBackdrop") {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated { GlassBacking.color = glassBackdrop }
+      }
+    }
     guard let text = color("inputText"), let placeholder = color("inputPlaceholder"),
       let cursor = color("inputCursor")
     else { return }
     let searchCursor = color("searchCursor") ?? cursor
     let prominentAction = color("prominentAction")
-    let glassBackdrop = color("glassBackdrop")
     DispatchQueue.main.async {
       TextInputTheme.colors = TextInputColors(text: text, placeholder: placeholder, cursor: cursor)
       SearchFieldTint.color = searchCursor
       SheetController.confirmTint = prominentAction
-      MainActor.assumeIsolated { GlassBacking.color = glassBackdrop }
     }
   }
 

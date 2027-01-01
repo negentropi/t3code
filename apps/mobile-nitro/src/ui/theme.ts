@@ -257,6 +257,8 @@ function buildTheme(
     glassFallback: v["--color-glass-fallback"],
     /** Behind untinted Liquid Glass. Quiet text on any glass takes the `glass` colors below. */
     glassBackdrop: glass.backdrop,
+    /** A solid border color turns into a dark or bright bar where the glass changes tone. */
+    glassSeparator: themeColorWithAlpha(v["--color-foreground"], 0.12),
     glassSecondary: glassText["--color-foreground-secondary"],
     glassMuted: glassText["--color-foreground-muted"],
     glassTertiary: glassText["--color-foreground-tertiary"],
@@ -469,7 +471,6 @@ export function buildAndroidChromeConfigJson(input: {
     searchCursor: flattenThemeColor(v["--color-primary-text"], screen),
     prominentAction: v["--color-prominent-action"],
     prominentActionFg: v["--color-prominent-action-foreground"],
-    glassBackdrop: theme.glassBackdrop,
     ...androidMenuColors(v),
     uiFont: input.uiFont ?? "",
     uiFontMedium: input.uiFontMedium ?? "",

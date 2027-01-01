@@ -256,7 +256,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
           },
         )}`}
         onPress={props.onToggleCollapsed}
-        className="min-h-[44px] shrink justify-center active:opacity-70"
+        className="min-h-[44px] shrink justify-center active:scale-[0.97]"
       >
         <Chip
           glass

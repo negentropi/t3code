@@ -224,6 +224,19 @@ export function App() {
   );
 }
 
+/** iOS takes only the glass color; the full palette costs startup time there. */
+function GlassBackdropSync() {
+  const { glassBackdrop } = useTheme();
+  useEffect(() => {
+    try {
+      setAndroidNavigationStyle(JSON.stringify({ glassBackdrop }));
+    } catch {
+      // Non-fatal on stub runtimes.
+    }
+  }, [glassBackdrop]);
+  return null;
+}
+
 function NativeChromeSync() {
   const theme = useTheme();
   const { uiFonts } = useAppearanceTypography();
@@ -290,7 +303,7 @@ function TabsScreen() {
 
   return (
     <>
-      {Platform.OS === "android" ? <NativeChromeSync /> : null}
+      {Platform.OS === "android" ? <NativeChromeSync /> : <GlassBackdropSync />}
       <Tabs.Navigator key={visibleTabsKey} initialRouteName={initialRouteName}>
         {visibleTabs.map((tab) => {
           switch (tab) {

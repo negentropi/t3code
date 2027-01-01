@@ -23,7 +23,13 @@ export function Chip(props: {
     "flex-row items-center gap-1.5 rounded-2xl px-3",
     small ? "py-1" : "min-h-8 py-1.5",
   );
-  const iconColor = props.selected ? "accent-primary-foreground" : "accent-icon-muted";
+  const glass = props.glass && NATIVE_LIQUID_GLASS_SUPPORTED;
+  // Glass this small lets more of the content through than a panel does, so muted text is too weak.
+  const iconColor = props.selected
+    ? "accent-primary-foreground"
+    : glass
+      ? "accent-foreground"
+      : "accent-icon-muted";
   const content = (
     <>
       {props.icon ? (
@@ -36,7 +42,11 @@ export function Chip(props: {
           "shrink",
           !small && "max-w-[180px]",
           !small && "font-t3-medium",
-          props.selected ? "text-primary-foreground" : "text-foreground-muted",
+          props.selected
+            ? "text-primary-foreground"
+            : glass
+              ? "text-foreground"
+              : "text-foreground-muted",
         )}
       >
         {props.label}
@@ -46,27 +56,25 @@ export function Chip(props: {
       ) : null}
     </>
   );
-  const body =
-    props.glass && NATIVE_LIQUID_GLASS_SUPPORTED ? (
-      <ThemedGlassView
-        backed={!props.selected}
-        isInteractive
-        colorScheme={props.colorScheme}
-        tintColorClassName={props.selected ? "accent-primary" : undefined}
-        className={layout}
-      >
-        {content}
-      </ThemedGlassView>
-    ) : (
-      <View
-        className={cn(
-          layout,
-          props.selected ? "bg-primary" : small ? "bg-grouped-card" : "bg-subtle",
-        )}
-      >
-        {content}
-      </View>
-    );
+  const body = glass ? (
+    <ThemedGlassView
+      backed={!props.selected}
+      colorScheme={props.colorScheme}
+      tintColorClassName={props.selected ? "accent-primary" : undefined}
+      className={layout}
+    >
+      {content}
+    </ThemedGlassView>
+  ) : (
+    <View
+      className={cn(
+        layout,
+        props.selected ? "bg-primary" : small ? "bg-grouped-card" : "bg-subtle",
+      )}
+    >
+      {content}
+    </View>
+  );
   return props.onPress ? (
     <Pressable
       accessibilityRole="button"
@@ -75,7 +83,10 @@ export function Chip(props: {
       disabled={props.disabled}
       onPress={props.onPress}
       hitSlop={6}
-      className={props.disabled ? "opacity-45" : "active:opacity-70"}
+      // Fading glass, or its own press glow, washes out the label over bright content.
+      className={
+        props.disabled ? "opacity-45" : glass ? "active:scale-[0.97]" : "active:opacity-70"
+      }
     >
       {body}
     </Pressable>

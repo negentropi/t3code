@@ -801,7 +801,12 @@ function MenuRow({ item, slashSkill, isFirst }: MenuRows["row"]) {
   const select = use(SelectContext);
   return (
     <View>
-      {isFirst ? null : <View layout={{ height: 1 }} style={{ background: theme.border }} />}
+      {isFirst ? null : (
+        <View
+          layout={{ height: 1 }}
+          style={{ background: isLiquidGlassSupported ? theme.glassSeparator : theme.border }}
+        />
+      )}
       <Row item={item} slashSkill={slashSkill} onPress={() => select(item)} />
     </View>
   );
